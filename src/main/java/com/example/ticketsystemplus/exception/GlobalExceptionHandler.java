@@ -5,7 +5,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.example.ticketsystemplus.dto.ApiErrorResponse;
-import com.example.ticketsystemplus.exception.BusinessException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -15,12 +14,12 @@ public class GlobalExceptionHandler {
             IllegalArgumentException e) {
 
         ApiErrorResponse error = new ApiErrorResponse(
-                HttpStatus.CONFLICT.value(),
+                HttpStatus.BAD_REQUEST.value(),
                 e.getMessage()
         );
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+                .status(HttpStatus.BAD_REQUEST)
                 .body(error);
     }
 
@@ -35,6 +34,21 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(e.getStatus())
+                .body(error);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleException(Exception e) {
+
+        e.printStackTrace();
+
+        ApiErrorResponse error = new ApiErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "服务器内部错误"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(error);
     }
 

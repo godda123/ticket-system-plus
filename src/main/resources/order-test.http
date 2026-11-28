@@ -1,8 +1,8 @@
-POST http://localhost:8080/orders
-Content-Type: application/json
+### 查询已有订单
+GET http://localhost:8080/orders/39c05ff8b37d40c8a7bf6578a807d046
 
-{
-  "userId": 1,
-  "inventoryId": 1,
-  "quantity": 499
-}
+### 查询不存在的订单
+GET http://localhost:8080/orders/not_exist_order
+
+### 查询所有演出
+GET http://localhost:8080/events

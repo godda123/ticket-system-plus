@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import com.example.ticketsystemplus.exception.BusinessException;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.example.ticketsystemplus.dto.OrderDetailResponse;
 
 @Service
 public class OrderService {
@@ -67,7 +69,7 @@ public class OrderService {
     }
 
     @Transactional
-    public void createOrder(CreateOrderRequest request) {
+    public String createOrder(CreateOrderRequest request) {
         validateOrderRequest(request);
 
         User user = validateUser(request.getUserId());
@@ -80,7 +82,10 @@ public class OrderService {
         );
 
         if (rows == 0) {
-            throw new IllegalArgumentException("库存不足或票档不存在");
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "库存不足或票档不存在"
+            );
         }
 
         BigDecimal totalAmount = inventory.getPrice()
@@ -104,6 +109,7 @@ public class OrderService {
             throw new RuntimeException("订单创建失败");
         }
 
+        return orderNo;
 
     }
 
@@ -111,23 +117,37 @@ public class OrderService {
         TicketInventory inventory = getInventoryById(inventoryId);
 
         if (inventory == null) {
-            throw new IllegalArgumentException("票档不存在");
+            throw new BusinessException(
+                    HttpStatus.NOT_FOUND,
+                    "票档不存在"
+            );
         }
 
         return inventory;
     }
 
-    @Transactional
-    public void testTransactionRollback(Long inventoryId, Integer quantity) {
+    public OrderDetailResponse getOrderByOrderNo(String orderNo) {
 
-        // 1. 扣减库存
-        int rows = inventoryMapper.decreaseStock(inventoryId, quantity);
+        QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
+        wrapper.eq("order_no", orderNo);
 
-        if (rows == 0) {
-            throw new IllegalArgumentException("库存不足");
+        TicketOrder order = orderMapper.selectOne(wrapper);
+
+        if (order == null) {
+            throw new BusinessException(
+                    HttpStatus.NOT_FOUND,
+                    "订单不存在"
+            );
         }
 
-        // 2. 故意制造异常
-        throw new RuntimeException("这是一次事务回滚测试");
+        return new OrderDetailResponse(
+                order.getOrderNo(),
+                order.getQuantity(),
+                order.getUnitPrice(),
+                order.getTotalAmount(),
+                order.getStatus(),
+                order.getCreatedAt()
+        );
     }
+
 }

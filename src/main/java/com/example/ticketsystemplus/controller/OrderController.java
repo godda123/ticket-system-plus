@@ -1,11 +1,17 @@
 package com.example.ticketsystemplus.controller;
 
 import com.example.ticketsystemplus.dto.CreateOrderRequest;
+import com.example.ticketsystemplus.dto.OrderDetailResponse;
 import com.example.ticketsystemplus.service.OrderService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.example.ticketsystemplus.dto.CreateOrderResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/orders")
@@ -18,15 +24,21 @@ public class OrderController {
     }
 
     @PostMapping
-    public String createOrder(@RequestBody CreateOrderRequest request) {
-        orderService.createOrder(request);
-        return "订单创建成功";
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreateOrderResponse createOrder(@RequestBody CreateOrderRequest request) {
+
+        String orderNo = orderService.createOrder(request);
+
+        return new CreateOrderResponse(
+                "订单创建成功",
+                orderNo
+        );
     }
 
-    @PostMapping("/test-rollback")
-    public String testRollback() {
-        orderService.testTransactionRollback(1L, 2);
-        return "测试完成";
-    }
+    @GetMapping("/{orderNo}")
+    public OrderDetailResponse getOrderByOrderNo(
+            @PathVariable String orderNo) {
 
+        return orderService.getOrderByOrderNo(orderNo);
+    }
 }
