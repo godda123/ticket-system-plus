@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
@@ -40,5 +41,12 @@ public class OrderController {
             @PathVariable String orderNo) {
 
         return orderService.getOrderByOrderNo(orderNo);
+    }
+
+    @GetMapping("/user/{userId}")
+    public List<OrderDetailResponse> getOrdersByUserId(
+            @PathVariable Long userId) {
+
+        return orderService.getOrdersByUserId(userId);
     }
 }

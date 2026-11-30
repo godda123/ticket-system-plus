@@ -15,6 +15,9 @@ import org.springframework.http.HttpStatus;
 import com.example.ticketsystemplus.exception.BusinessException;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.ticketsystemplus.dto.OrderDetailResponse;
+import java.util.List;
+import com.example.ticketsystemplus.dto.OrderDetailResponse;
+import java.util.ArrayList;
 
 @Service
 public class OrderService {
@@ -150,4 +153,29 @@ public class OrderService {
         );
     }
 
+    public List<OrderDetailResponse> getOrdersByUserId(Long userId) {
+
+        validateUser(userId);
+
+        QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
+
+        wrapper.eq("user_id", userId);
+
+        List<TicketOrder> orders = orderMapper.selectList(wrapper);
+
+        List<OrderDetailResponse> responses = new ArrayList<>();
+
+        for (TicketOrder order : orders) {
+            OrderDetailResponse response = new OrderDetailResponse(
+                    order.getOrderNo(),
+                    order.getQuantity(),
+                    order.getUnitPrice(),
+                    order.getTotalAmount(),
+                    order.getStatus(),
+                    order.getCreatedAt()
+            );
+            responses.add(response);
+        }
+        return responses;
+    }
 }

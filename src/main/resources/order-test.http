@@ -6,3 +6,9 @@ GET http://localhost:8080/orders/not_exist_order
 
 ### 查询所有演出
 GET http://localhost:8080/events
+### 查询用户的全部订单
+GET http://localhost:8080/orders/user/1
+### 查询不存在用户的订单
+GET http://localhost:8080/orders/user/999
+### 查询没有订单的用户
+GET http://localhost:8080/orders/user/2
