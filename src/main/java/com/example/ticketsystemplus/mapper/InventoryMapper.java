@@ -19,4 +19,13 @@ public interface InventoryMapper extends BaseMapper<TicketInventory> {
             @Param("inventoryId") Long inventoryId,
             @Param("quantity") Integer quantity
     );
+    @Update("""
+    UPDATE ticket_inventory
+    SET available_stock = available_stock + #{quantity}
+    WHERE id = #{inventoryId}
+    """)
+    int increaseStock(
+            @Param("inventoryId") Long inventoryId,
+            @Param("quantity") Integer quantity
+    );
 }

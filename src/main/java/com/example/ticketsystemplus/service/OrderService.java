@@ -178,4 +178,42 @@ public class OrderService {
         }
         return responses;
     }
+    @Transactional
+    public String cancelOrder(String orderNo) {
+
+        QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
+        wrapper.eq("order_no", orderNo);
+
+        TicketOrder order = orderMapper.selectOne(wrapper);
+
+        if (order == null) {
+            throw new BusinessException(
+                    HttpStatus.NOT_FOUND,
+                    "订单不存在"
+            );
+        }
+
+        int updatedRows = orderMapper.cancelOrder(orderNo);
+
+        if (updatedRows == 0) {
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "订单状态不允许取消"
+            );
+        }
+
+        int restoredRows = inventoryMapper.increaseStock(
+                order.getInventoryId(),
+                order.getQuantity()
+        );
+
+        if (restoredRows == 0) {
+            throw new BusinessException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "库存恢复失败"
+            );
+        }
+
+        return "订单取消成功";
+    }
 }

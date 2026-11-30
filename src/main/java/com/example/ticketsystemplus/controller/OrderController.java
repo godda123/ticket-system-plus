@@ -39,14 +39,18 @@ public class OrderController {
     @GetMapping("/{orderNo}")
     public OrderDetailResponse getOrderByOrderNo(
             @PathVariable String orderNo) {
-
         return orderService.getOrderByOrderNo(orderNo);
     }
 
     @GetMapping("/user/{userId}")
     public List<OrderDetailResponse> getOrdersByUserId(
             @PathVariable Long userId) {
-
         return orderService.getOrdersByUserId(userId);
     }
+
+    @PostMapping("/{orderNo}/cancel")
+    public String cancelOrder(@PathVariable String orderNo) {
+        return orderService.cancelOrder(orderNo);
+    }
+
 }

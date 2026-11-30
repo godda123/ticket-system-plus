@@ -12,3 +12,7 @@ GET http://localhost:8080/orders/user/1
 GET http://localhost:8080/orders/user/999
 ### 查询没有订单的用户
 GET http://localhost:8080/orders/user/2
+### 取消订单
+POST http://localhost:8080/orders/39c05ff8b37d40c8a7bf6578a807d046/cancel
+### 测试不存在的订单
+POST http://localhost:8080/orders/not_exist_order/cancel
