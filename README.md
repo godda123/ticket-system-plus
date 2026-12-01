@@ -1,4 +1,4 @@
-# 🎫 Ticket System Plus · 演出票务系统后端
+﻿# 🎫 Ticket System Plus · 演出票务系统后端
 
 基于 **Spring Boot + MyBatis-Plus + MySQL** 的演出售票后端服务，实现活动查询、票档库存管理与下单流程，重点解决**并发下单时的库存超卖问题**。
 
@@ -33,16 +33,27 @@ WHERE id = #{inventoryId}
 
 下单流程（校验用户 → 校验票档 → 扣减库存 → 生成订单）使用 `@Transactional` 包裹：任何一步失败，**已扣减的库存会自动回滚**，不会出现「库存扣了但订单没生成」的情况。
 
-项目提供了 `POST /orders/test-rollback` 接口，用于验证「扣减库存后抛出异常 → 库存回滚」的行为。
+### 3. 取消订单：条件更新防止重复恢复库存
 
-### 3. 统一异常处理
+取消订单时，先用带状态条件的 UPDATE 将订单置为已取消，**只有更新成功（影响行数为 1）才恢复库存**，并发重复取消或对已取消订单再次取消不会导致库存被多次加回：
+
+```sql
+UPDATE ticket_order
+SET status = 'CANCELLED'
+WHERE order_no = #{orderNo}
+  AND status = 'PENDING'
+```
+
+状态变更与库存恢复在同一事务中完成，任一步失败整体回滚。
+
+### 4. 统一异常处理
 
 通过 `@RestControllerAdvice` 全局捕获异常，返回统一格式的错误响应：
 
 | 异常类型 | HTTP 状态码 | 场景 |
 |---|---|---|
-| `BusinessException` | 自定义（如 404） | 用户不存在等业务错误 |
-| `IllegalArgumentException` | 409 | 参数非法、库存不足 |
+| `BusinessException` | 自定义（404 / 409 / 500 等） | 用户或订单不存在、库存不足、订单状态不允许取消 |
+| `IllegalArgumentException` | 409 | 请求参数非法 |
 
 ```json
 { "status": 409, "message": "库存不足或票档不存在" }
@@ -56,8 +67,10 @@ WHERE id = #{inventoryId}
 |---|---|---|
 | GET | `/events` | 查询活动列表 |
 | GET | `/events/{id}` | 查询活动详情 |
-| POST | `/orders` | 创建订单 |
-| POST | `/orders/test-rollback` | 事务回滚测试 |
+| POST | `/orders` | 创建订单（返回订单号，HTTP 201） |
+| GET | `/orders/{orderNo}` | 按订单号查询订单 |
+| GET | `/orders/user/{userId}` | 查询用户的全部订单 |
+| POST | `/orders/{orderNo}/cancel` | 取消订单并恢复库存 |
 
 **创建订单示例**
 
