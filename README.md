@@ -113,7 +113,8 @@ erDiagram
 # 1. 初始化数据库
 mysql -u root -p < sql/schema.sql
 
-# 2. 修改 src/main/resources/application.properties 中的数据库账号密码
+# 2. 配置数据库密码：复制 application-local.properties.example 为 application-local.properties 并填入密码
+#    （也可通过环境变量 DB_URL / DB_USERNAME / DB_PASSWORD 配置）
 
 # 3. 启动
 ./mvnw spring-boot:run

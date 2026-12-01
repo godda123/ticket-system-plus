@@ -1,0 +1,2 @@
+# 复制本文件为 application-local.properties，并填入你自己的数据库密码
+spring.datasource.password=your_mysql_password
