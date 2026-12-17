@@ -3,6 +3,8 @@ package com.example.ticketsystemplus.controller;
 import com.example.ticketsystemplus.dto.CreateOrderRequest;
 import com.example.ticketsystemplus.dto.OrderDetailResponse;
 import com.example.ticketsystemplus.service.OrderService;
+import com.example.ticketsystemplus.util.UserContext;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,9 +28,9 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CreateOrderResponse createOrder(@RequestBody CreateOrderRequest request) {
-
-        String orderNo = orderService.createOrder(request);
+    public CreateOrderResponse createOrder(@Valid @RequestBody CreateOrderRequest request) {
+        Long currentUserId = UserContext.getUserId();
+        String orderNo = orderService.createOrder(currentUserId, request);
 
         return new CreateOrderResponse(
                 "订单创建成功",
@@ -36,25 +38,25 @@ public class OrderController {
         );
     }
 
+    @GetMapping("/my")
+    public List<OrderDetailResponse> getMyOrders() {
+        Long currentUserId = UserContext.getUserId();
+        return orderService.getOrdersByUserId(currentUserId);
+    }
+
     @GetMapping("/{orderNo}")
     public OrderDetailResponse getOrderByOrderNo(
             @PathVariable String orderNo) {
-        return orderService.getOrderByOrderNo(orderNo);
-    }
-
-    @GetMapping("/user/{userId}")
-    public List<OrderDetailResponse> getOrdersByUserId(
-            @PathVariable Long userId) {
-        return orderService.getOrdersByUserId(userId);
+        return orderService.getOrderByOrderNo(orderNo, UserContext.getUserId());
     }
 
     @PostMapping("/{orderNo}/cancel")
     public String cancelOrder(@PathVariable String orderNo) {
-        return orderService.cancelOrder(orderNo);
+        return orderService.cancelOrder(orderNo, UserContext.getUserId());
     }
 
     @PostMapping("/{orderNo}/pay")
     public String payOrder(@PathVariable String orderNo) {
-        return orderService.payOrder(orderNo);
+        return orderService.payOrder(orderNo, UserContext.getUserId());
     }
 }

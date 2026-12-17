@@ -44,10 +44,6 @@ public class OrderService {
             throw new IllegalArgumentException("下单请求不能为空");
         }
 
-        if (request.getUserId() == null) {
-            throw new IllegalArgumentException("用户ID不能为空");
-        }
-
         if (request.getInventoryId() == null) {
             throw new IllegalArgumentException("票档ID不能为空");
         }
@@ -72,10 +68,10 @@ public class OrderService {
     }
 
     @Transactional
-    public String createOrder(CreateOrderRequest request) {
+    public String createOrder(Long userId, CreateOrderRequest request) {
         validateOrderRequest(request);
 
-        User user = validateUser(request.getUserId());
+        User user = validateUser(userId);
 
         TicketInventory inventory = validateInventory(request.getInventoryId());
 
@@ -129,7 +125,7 @@ public class OrderService {
         return inventory;
     }
 
-    public OrderDetailResponse getOrderByOrderNo(String orderNo) {
+    public OrderDetailResponse getOrderByOrderNo(String orderNo, Long userId) {
 
         QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
         wrapper.eq("order_no", orderNo);
@@ -140,6 +136,13 @@ public class OrderService {
             throw new BusinessException(
                     HttpStatus.NOT_FOUND,
                     "订单不存在"
+            );
+        }
+
+        if (!order.getUserId().equals(userId)) {
+            throw new BusinessException(
+                    HttpStatus.FORBIDDEN,
+                    "无权查看该订单"
             );
         }
 
@@ -180,6 +183,11 @@ public class OrderService {
     }
     @Transactional
     public String cancelOrder(String orderNo) {
+        return cancelOrder(orderNo, null);
+    }
+
+    @Transactional
+    public String cancelOrder(String orderNo, Long userId) {
 
         QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
         wrapper.eq("order_no", orderNo);
@@ -190,6 +198,13 @@ public class OrderService {
             throw new BusinessException(
                     HttpStatus.NOT_FOUND,
                     "订单不存在"
+            );
+        }
+
+        if (userId != null && !order.getUserId().equals(userId)) {
+            throw new BusinessException(
+                    HttpStatus.FORBIDDEN,
+                    "无权取消该订单"
             );
         }
 
@@ -218,7 +233,7 @@ public class OrderService {
     }
 
     @Transactional
-    public String payOrder(String orderNo) {
+    public String payOrder(String orderNo, Long userId) {
 
         // 1. 根据订单号查询订单
         QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
@@ -230,6 +245,13 @@ public class OrderService {
             throw new BusinessException(
                     HttpStatus.NOT_FOUND,
                     "订单不存在"
+            );
+        }
+
+        if (!order.getUserId().equals(userId)) {
+            throw new BusinessException(
+                    HttpStatus.FORBIDDEN,
+                    "无权支付该订单"
             );
         }
 

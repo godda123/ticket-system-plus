@@ -29,3 +29,51 @@ Content-Type: application/json
 POST http://localhost:8080/orders/37f91380de1340f9bf2b30f204a34f17/pay
 ### 测试已取消订单不能支付
 POST http://localhost:8080/orders/39c05ff8b37d40c8a7bf6578a807d046/pay
+### 用户注册
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "123456"
+}
+### 用户登录（正确密码）
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "123456"
+}
+
+### 用户登录（错误密码，应返回 401）
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 不带 Token 下单（应被拦截，返回 401 请先登录）
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "inventoryId": 1,
+  "quantity": 1
+}
+
+### 带 Token 下单（把上面登录返回的 token 贴到 Bearer 后面）
+POST http://localhost:8080/orders
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwidXNlcm5hbWUiOiJhbGljZSIsImlhdCI6MTc5NzUwMDg0NSwiZXhwIjoxNzk3NTg3MjQ1fQ.lI7uxLv21q3ymC-31ABouUfzkPygXO_bY7z7fdpd27U
+
+{
+  "inventoryId": 1,
+  "quantity": 1
+}
+
+### 带 Token 查询我的全部订单
+GET http://localhost:8080/orders/my
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwidXNlcm5hbWUiOiJhbGljZSIsImlhdCI6MTc5NzUwMDg0NSwiZXhwIjoxNzk3NTg3MjQ1fQ.lI7uxLv21q3ymC-31ABouUfzkPygXO_bY7z7fdpd27U
