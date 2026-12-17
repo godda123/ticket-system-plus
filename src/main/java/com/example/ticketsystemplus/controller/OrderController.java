@@ -53,4 +53,8 @@ public class OrderController {
         return orderService.cancelOrder(orderNo);
     }
 
+    @PostMapping("/{orderNo}/pay")
+    public String payOrder(@PathVariable String orderNo) {
+        return orderService.payOrder(orderNo);
+    }
 }

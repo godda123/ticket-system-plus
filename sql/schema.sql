@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS ticket_order (
     total_amount DECIMAL(10, 2) NOT NULL,
     status       VARCHAR(16)    NOT NULL DEFAULT 'PENDING',
     created_at   DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_user_id (user_id)
+    INDEX idx_user_id (user_id),
+    INDEX idx_status_created_at (status, created_at)
 );
 
 -- 示例数据

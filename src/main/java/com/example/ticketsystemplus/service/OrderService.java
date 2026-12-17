@@ -216,4 +216,33 @@ public class OrderService {
 
         return "订单取消成功";
     }
+
+    @Transactional
+    public String payOrder(String orderNo) {
+
+        // 1. 根据订单号查询订单
+        QueryWrapper<TicketOrder> wrapper = new QueryWrapper<>();
+        wrapper.eq("order_no", orderNo);
+
+        TicketOrder order = orderMapper.selectOne(wrapper);
+
+        if (order == null) {
+            throw new BusinessException(
+                    HttpStatus.NOT_FOUND,
+                    "订单不存在"
+            );
+        }
+
+        // 2. 尝试将订单状态修改为 PAID
+        int updatedRows = orderMapper.payOrder(orderNo);
+
+        if (updatedRows == 0) {
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "订单状态不允许支付"
+            );
+        }
+        return "订单支付成功";
+    }
+
 }
